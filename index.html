@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebGIS Pemetaan Kasus Keracunan MBG Kalimantan</title>
+<meta name="description" content="Peta interaktif kasus keracunan Makan Bergizi Gratis (MBG) di Kalimantan berdasarkan pemberitaan media daring.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+    </div>
+    <div>
+      <h1>WebGIS Pemetaan Kasus Keracunan MBG</h1>
+      <p>Kalimantan · berdasarkan pemberitaan media daring</p>
+    </div>
+  </div>
+  <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav" aria-label="Menu">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <nav class="nav" id="nav" aria-label="Navigasi utama">
+    <a href="#" class="active" aria-current="page">Beranda</a>
+    <a href="#tentang" data-dialog="dlgTentang">Tentang Proyek</a>
+    <a href="#panduan" data-dialog="dlgPanduan">Panduan</a>
+    <a href="#kontak" data-dialog="dlgKontak">Kontak</a>
+  </nav>
+</header>
+
+<div class="layout">
+  <aside class="panel" aria-label="Panel kontrol">
+
+    <section class="sec sec-search">
+      <label class="sr-only" for="cari">Cari sekolah, SPPG, atau kabupaten</label>
+      <div class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="cari" type="search" placeholder="Cari sekolah, SPPG, atau kabupaten" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hasil">
+      </div>
+      <ul class="results" id="hasil" role="listbox" hidden></ul>
+    </section>
+
+    <section class="sec sec-filter">
+      <h2>Filter</h2>
+      <div class="field">
+        <label for="fProv">Provinsi</label>
+        <select id="fProv">
+          <option value="">Semua provinsi</option>
+          <option>Kalimantan Barat</option>
+          <option>Kalimantan Tengah</option>
+          <option>Kalimantan Selatan</option>
+          <option>Kalimantan Timur</option>
+          <option>Kalimantan Utara</option>
+        </select>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="fDari">Dari tanggal</label><input type="date" id="fDari"></div>
+        <div class="field"><label for="fSampai">Sampai tanggal</label><input type="date" id="fSampai"></div>
+      </div>
+      <p class="error" id="fError" role="alert" hidden>Tanggal awal tidak boleh setelah tanggal akhir.</p>
+      <div class="btns">
+        <button class="btn primary" id="btnApply" type="button">Terapkan filter</button>
+        <button class="btn ghost" id="btnReset" type="button">Atur ulang</button>
+      </div>
+    </section>
+
+    <section class="sec sec-stats">
+      <h2>Ringkasan data</h2>
+      <div class="stats" aria-live="polite">
+        <div class="stat"><strong id="sKejadian">0</strong><span>Kejadian</span></div>
+        <div class="stat"><strong id="sKorban">0</strong><span>Korban</span></div>
+        <div class="stat"><strong id="sSppg">0</strong><span>SPPG</span></div>
+      </div>
+      <p class="note" id="sPeriode"></p>
+      <p class="note empty" id="sKosong" hidden>Tidak ada kejadian pada filter ini.</p>
+    </section>
+
+    <section class="sec sec-layers">
+      <h2>Lapisan peta</h2>
+      <label class="check"><input type="checkbox" id="lBase" checked><span>Base layer (OpenStreetMap)</span></label>
+      <label class="check"><input type="checkbox" id="lWil" checked><span>Poligon kabupaten/kota</span></label>
+      <label class="check"><input type="checkbox" id="lSppg" checked><span>Titik SPPG</span></label>
+      <label class="check"><input type="checkbox" id="lSek" checked><span>Titik sekolah</span></label>
+    </section>
+
+    <section class="sec sec-legend">
+      <h2>Legenda</h2>
+      <p class="note">Estimasi jumlah korban per kabupaten/kota</p>
+      <ul class="legend" id="legend"></ul>
+      <ul class="legend points">
+        <li><span class="dot dot-sek"></span>Lokasi kejadian (sekolah/posyandu)</li>
+        <li><span class="dot dot-sppg"></span>Lokasi SPPG (dapur pemasok)</li>
+      </ul>
+    </section>
+  </aside>
+
+  <main class="map-wrap">
+    <div id="map" aria-label="Peta interaktif kasus keracunan MBG di Kalimantan"></div>
+  </main>
+</div>
+
+<footer class="footer">
+  <span>© 2026 Pemetaan Kasus Keracunan MBG Kalimantan · Universitas Lambung Mangkurat</span>
+  <span>Tim pengembang: Ahmad Tibrizi &amp; Favian Triyanda Naufal</span>
+</footer>
+
+<dialog id="dlgTentang">
+  <form method="dialog"><button class="close" aria-label="Tutup">×</button></form>
+  <h2>Tentang Proyek</h2>
+  <p>Program Makan Bergizi Gratis (MBG) memproduksi makanan dalam skala besar melalui Satuan Pelayanan Pemenuhan Gizi (SPPG), sehingga membuka risiko keamanan pangan. Informasi kasus keracunan umumnya tersebar sebagai berita, dan sulit dilihat polanya.</p>
+  <p>Proyek ini mengumpulkan kasus dari pemberitaan media daring, menentukan koordinat sekolah dan SPPG terkait, lalu memetakannya per kabupaten/kota di seluruh Kalimantan.</p>
+  <h3>Batasan</h3>
+  <ul>
+    <li>Hanya kasus yang diberitakan yang dipetakan.</li>
+    <li>Jumlah korban adalah estimasi dari berita; satu kejadian dapat mencakup beberapa sekolah.</li>
+    <li>Proyek tidak menentukan penyebab medis dan tidak menilai kinerja pihak tertentu.</li>
+    <li>Ini adalah prototipe informatif untuk tugas Geoinformatika.</li>
+  </ul>
+</dialog>
+
+<dialog id="dlgPanduan">
+  <form method="dialog"><button class="close" aria-label="Tutup">×</button></form>
+  <h2>Panduan Penggunaan</h2>
+  <ul>
+    <li><b>Lihat sebaran:</b> warna wilayah menunjukkan estimasi jumlah korban per kabupaten/kota, dari hijau (tidak ada kasus) sampai merah tua.</li>
+    <li><b>Lihat detail:</b> klik titik abu-abu (sekolah) atau titik cokelat (SPPG) untuk membuka rincian dan semua tautan berita sumbernya.</li>
+    <li><b>Filter:</b> pilih provinsi dan rentang tanggal, lalu tekan &ldquo;Terapkan filter&rdquo;. Statistik dan warna peta ikut berubah.</li>
+    <li><b>Cari:</b> ketik nama sekolah, SPPG, atau kabupaten untuk langsung menuju lokasinya.</li>
+    <li><b>Lapisan:</b> centang atau hilangkan centang pada base layer, poligon kabupaten/kota, titik SPPG, dan titik sekolah di panel.</li>
+  </ul>
+</dialog>
+
+<dialog id="dlgKontak">
+  <form method="dialog"><button class="close" aria-label="Tutup">×</button></form>
+  <h2>Kontak</h2>
+  <p><b>Ahmad Tibrizi</b><br><b>Favian Triyanda Naufal</b></p>
+  <p>Program Studi Teknologi Informasi<br>Fakultas Teknik, Universitas Lambung Mangkurat<br>Banjarmasin</p>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="data/data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
