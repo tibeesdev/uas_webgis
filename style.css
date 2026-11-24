@@ -118,6 +118,22 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;colo
 .pop .srcs span{display:block;font-size:12px;color:var(--muted);line-height:1.35;margin-top:1px;overflow-wrap:anywhere}
 .leaflet-popup-scrolled{border:0!important}
 
+/* navigasi kejadian (klik kabupaten) */
+.fokus{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);width:min(440px,calc(100% - 24px));z-index:1000;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(15,23,42,.18);padding:12px 14px}
+.fokus[hidden]{display:none}
+.fokus-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.fokus small{display:block;font-size:12px;color:var(--muted)}
+.fokus strong{font-size:15px;font-weight:600}
+#fTutup{flex:none;width:36px;height:36px;border:0;border-radius:8px;background:var(--fill);color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
+#fTutup:hover{background:var(--soft)}
+.fokus p{margin:6px 0 0;font-size:13px;line-height:1.5}
+.fokus p b{font-weight:600}
+.fokus .fn{display:flex;align-items:center;gap:8px;margin-top:10px}
+.fokus .fn[hidden]{display:none}
+.fokus .fn button{flex:1;height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:600;font-size:14px;color:var(--navy);cursor:pointer}
+.fokus .fn button:hover{background:var(--navy-soft)}
+.fokus .fn span{min-width:56px;text-align:center;font-size:13px;font-weight:600}
+
 /* footer */
 .footer{height:var(--footer-h);flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 32px;border-top:1px solid var(--soft);background:var(--bg);font-size:12px;color:var(--muted)}
 

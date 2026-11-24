@@ -123,6 +123,7 @@
         return '<strong>' + esc(f.properties.nama) + '</strong><br>' + esc(f.properties.provinsi) + '<br>' +
           (a ? fmtN(a.korban) + ' korban · ' + a.n + ' kejadian' : 'Tidak ada kasus');
       }, { sticky: true, className: 'wil-tip' });
+      layer.on('click', function () { fokusWilayah(f.properties.nama); });
       var pv = f.properties.provinsi;
       provBounds[pv] = provBounds[pv] ? provBounds[pv].extend(layer.getBounds()) : L.latLngBounds(layer.getBounds().getSouthWest(), layer.getBounds().getNorthEast());
     }
@@ -164,6 +165,18 @@
     return s;
   });
 
+  /* poligon makin transparan saat peta di-zoom dekat, supaya peta OSM di bawahnya terlihat */
+  function opac(aktif) {
+    var z = map.getZoom(), f = z >= 11 ? 0.3 : z >= 9 ? 0.55 : 0.85;
+    return aktif ? f : Math.min(f, 0.2);
+  }
+  map.on('zoomend', function () {
+    Object.keys(wilByName).forEach(function (n) {
+      var l = wilByName[n], pv = l.feature.properties.provinsi;
+      l.setStyle({ fillOpacity: opac(!filter.prov || pv === filter.prov) });
+    });
+  });
+
   /* ---------- render ---------- */
   function render() {
     var rows = sekItems.filter(function (i) { return lolos(i.p); });
@@ -192,7 +205,7 @@
       var a = agg[nama], aktif = !filter.prov || pv === filter.prov;
       layer.setStyle({
         fillColor: WARNA[kelas(a ? a.korban : 0)],
-        fillOpacity: aktif ? 0.85 : 0.2,
+        fillOpacity: opac(aktif),
         weight: aktif ? 0.9 : 0.5,
         color: aktif ? '#475569' : '#94A3B8'
       });
@@ -209,6 +222,87 @@
     map.flyToBounds(b, { padding: [30, 30], duration: 0.7 });
   }
 
+  /* ---------- zoom ke kejadian saat kabupaten diklik ---------- */
+  var fokus = { wil: null, list: [], i: 0 };
+  var outlineLayer = L.layerGroup().addTo(map);
+  var ringLayer = L.layerGroup().addTo(map);
+
+  function klasterWilayah(nama) {
+    var by = {};
+    sekItems.forEach(function (it) {
+      var p = it.p;
+      if (p.wilayah !== nama || !lolos(p)) return;
+      var k = p.klaster || ('x' + p.sekolah);
+      var c = by[k] || (by[k] = { id: k, tanggal: p.tanggal, korban: p.korban_klaster, sekolah: [], sppg: [], pts: [] });
+      if (p.tanggal && (!c.tanggal || p.tanggal < c.tanggal)) c.tanggal = p.tanggal;
+      if (p.sekolah && c.sekolah.indexOf(p.sekolah) < 0) c.sekolah.push(p.sekolah);
+      if (p.sppg && c.sppg.indexOf(p.sppg) < 0) c.sppg.push(p.sppg);
+      c.pts.push(it.m.getLatLng());
+    });
+    sppgItems.forEach(function (s) {
+      s.rows.forEach(function (r) {
+        var c = by[r.klaster];
+        if (c && lolos(r)) c.pts.push(s.m.getLatLng());
+      });
+    });
+    return Object.keys(by).map(function (k) { return by[k]; }).sort(function (x, y) {
+      return (x.tanggal || '').localeCompare(y.tanggal || '') || x.id.localeCompare(y.id);
+    });
+  }
+
+  function ringkas(arr, n) {
+    return arr.length <= n ? arr.join('; ') : arr.slice(0, n).join('; ') + ' dan ' + (arr.length - n) + ' lainnya';
+  }
+
+  function tampilKlaster() {
+    var n = fokus.list.length, c = fokus.list[fokus.i];
+    ringLayer.clearLayers();
+    var seen = {};
+    c.pts.forEach(function (ll) {
+      var key = ll.lat + ',' + ll.lng;
+      if (seen[key]) return; seen[key] = 1;
+      L.circleMarker(ll, { pane: 'pts', radius: 15, color: '#B3261E', weight: 3, fill: false, interactive: false }).addTo(ringLayer);
+    });
+    $('fWil').textContent = fokus.wil;
+    $('fJudul').textContent = n > 1 ? 'Kejadian ' + (fokus.i + 1) + ' dari ' + n : 'Kejadian di wilayah ini';
+    $('fInfo').innerHTML = '<b>' + fmtTgl(c.tanggal) + '</b> · <span style="color:#B3261E;font-weight:700">' + fmtN(c.korban) + ' korban</span> (estimasi)<br>' +
+      'Sekolah: ' + esc(ringkas(c.sekolah, 3) || '—') + '<br>SPPG: ' + esc(ringkas(c.sppg, 2) || 'Tidak diketahui');
+    $('fNav').hidden = n < 2;
+    $('fPos').textContent = (fokus.i + 1) + ' / ' + n;
+    $('fokus').hidden = false;
+    map.closePopup();
+    var pb = $('fokus').offsetHeight + 56;
+    map.flyToBounds(L.latLngBounds(c.pts), { paddingTopLeft: [72, 50], paddingBottomRight: [40, pb], maxZoom: 14, duration: 0.8 });
+  }
+
+  function fokusWilayah(nama) {
+    var layer = wilByName[nama]; if (!layer) return;
+    var list = klasterWilayah(nama);
+    if (!list.length) return;                       // wilayah tanpa kejadian: tidak ada yang di-zoom
+    fokus = { wil: nama, list: list, i: 0 };
+    outlineLayer.clearLayers();
+    L.geoJSON(layer.feature, { style: { fill: false, color: '#0F172A', weight: 3 }, interactive: false }).addTo(outlineLayer);
+    tampilKlaster();
+  }
+  function geserKlaster(d) {
+    if (!fokus.list.length) return;
+    fokus.i = (fokus.i + d + fokus.list.length) % fokus.list.length;
+    tampilKlaster();
+  }
+  function tutupFokus(kembali) {
+    var aktif = fokus.list.length > 0;
+    fokus = { wil: null, list: [], i: 0 };
+    outlineLayer.clearLayers(); ringLayer.clearLayers();
+    $('fokus').hidden = true;
+    if (aktif && kembali) fitFilter();
+  }
+  $('fPrev').addEventListener('click', function () { geserKlaster(-1); });
+  $('fNext').addEventListener('click', function () { geserKlaster(1); });
+  $('fTutup').addEventListener('click', function () { tutupFokus(true); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !$('fokus').hidden && $('hasil').hidden) tutupFokus(true);
+  });
+
   /* ---------- filter ---------- */
   $('btnApply').addEventListener('click', function () {
     var dari = $('fDari').value, sampai = $('fSampai').value;
@@ -216,12 +310,12 @@
     $('fError').hidden = !err;
     if (err) return;
     filter = { prov: $('fProv').value, dari: dari, sampai: sampai };
-    render(); fitFilter();
+    tutupFokus(false); render(); fitFilter();
   });
   function resetFilter(fit) {
     $('fProv').value = ''; $('fDari').value = ''; $('fSampai').value = ''; $('fError').hidden = true;
     filter = { prov: '', dari: '', sampai: '' };
-    render(); if (fit) fitFilter();
+    tutupFokus(false); render(); if (fit) fitFilter();
   }
   $('btnReset').addEventListener('click', function () { resetFilter(true); });
 
@@ -263,6 +357,7 @@
     tutup(); cariEl.value = x.label;
     if (x.t === 'wil') {
       if (!map.hasLayer(wilLayer)) { $('lWil').checked = true; map.addLayer(wilLayer); }
+      if (klasterWilayah(x.label).length) { fokusWilayah(x.label); return; }
       map.flyToBounds(x.item.getBounds(), { padding: [40, 40], duration: 0.8 });
       map.once('moveend', function () { x.item.openTooltip(x.item.getBounds().getCenter()); });
       return;

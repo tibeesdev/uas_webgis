@@ -102,6 +102,18 @@
 
   <main class="map-wrap">
     <div id="map" aria-label="Peta interaktif kasus keracunan MBG di Kalimantan"></div>
+    <div class="fokus" id="fokus" role="region" aria-label="Navigasi kejadian" hidden>
+      <div class="fokus-head">
+        <div><small id="fWil"></small><strong id="fJudul"></strong></div>
+        <button type="button" id="fTutup" aria-label="Tutup dan kembali ke peta penuh">×</button>
+      </div>
+      <p id="fInfo"></p>
+      <div class="fn" id="fNav">
+        <button type="button" id="fPrev" aria-label="Kejadian sebelumnya">‹ Sebelumnya</button>
+        <span id="fPos" aria-live="polite"></span>
+        <button type="button" id="fNext" aria-label="Kejadian berikutnya">Berikutnya ›</button>
+      </div>
+    </div>
   </main>
 </div>
 
@@ -129,6 +141,7 @@
   <h2>Panduan Penggunaan</h2>
   <ul>
     <li><b>Lihat sebaran:</b> warna wilayah menunjukkan estimasi jumlah korban per kabupaten/kota, dari hijau (tidak ada kasus) sampai merah tua.</li>
+    <li><b>Zoom ke kejadian:</b> klik sebuah kabupaten/kota yang berwarna. Peta langsung memperbesar ke lokasi kejadiannya. Kalau ada lebih dari satu kejadian, pakai tombol Sebelumnya/Berikutnya untuk berpindah.</li>
     <li><b>Lihat detail:</b> klik titik abu-abu (sekolah) atau titik cokelat (SPPG) untuk membuka rincian dan semua tautan berita sumbernya.</li>
     <li><b>Filter:</b> pilih provinsi dan rentang tanggal, lalu tekan &ldquo;Terapkan filter&rdquo;. Statistik dan warna peta ikut berubah.</li>
     <li><b>Cari:</b> ketik nama sekolah, SPPG, atau kabupaten untuk langsung menuju lokasinya.</li>
