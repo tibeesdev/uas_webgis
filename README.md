@@ -15,7 +15,8 @@
 </div>
 
 <!-- Tambahkan tangkapan layar di sini, contoh:
-![Tampilan WebGIS](docs/screenshot.png)
+![Tampilan WebGIS](<img width="1920" height="958" alt="image" src="https://github.com/user-attachments/assets/cf9ce6c9-337a-4476-838b-17a9030d1d2c" />
+
 -->
 
 ---
@@ -52,7 +53,7 @@ Dikerjakan sebagai tugas mata kuliah **Geoinformatika**, Program Studi Teknologi
 
 ## 🚀 Demo
 
-> Tambahkan tautan setelah di-deploy: **[ganti dengan alamat webmu]**
+> Tambahkan tautan setelah di-deploy: **https://reliable-donut-74f1c2.netlify.app/**
 
 ## 💻 Menjalankan di Komputer
 
